@@ -11,6 +11,7 @@ All notable changes to `@elghaied/payload-plugin-sms` are documented here. Forma
 
 ### Changed
 
+- Tooling only: development and release CI move to pnpm 12 (pinned in `packageManager`) and Node 24. Next 16.5.0 in the dev app, since pnpm 12 refuses packages published less than 24 hours ago.
 - **The widget always reads as the logged-in user** (`overrideAccess: false` plus the real `req`), with or without `tenantScoping`. Payload 4's Local API no longer bypasses access by default. Before, the widget bypassed access unless `tenantScoping` was set. A host whose `sms-logs` read access is stricter than "any logged-in user" now sees only what that access allows.
 - The plugin's own writes pass `overrideAccess: true` explicitly: the log row in `sendSMS`, and the lookup and update in the status webhook. On Payload 4, a provider callback (which has no user) would otherwise be refused by the collection's `update: () => false`.
 - `sms-logs` sets `versions: false` and `authorship: false`. Payload 4 turns both on by default, which would write a version row and an `updatedBy` on every status callback. Payload 3 ignores `authorship`.

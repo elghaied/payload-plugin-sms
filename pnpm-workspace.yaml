@@ -1,0 +1,9 @@
+# pnpm 11+ reads settings here, not from package.json#pnpm.
+allowBuilds:
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
+  # Skipped under pnpm 9/10 too: swc ships prebuilt binaries, and mongodb-memory-server
+  # downloads mongod on first use.
+  "@swc/core": false
+  mongodb-memory-server: false

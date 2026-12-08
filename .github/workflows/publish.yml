@@ -8,11 +8,9 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 9
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6  # pnpm version comes from package.json#packageManager
+      - uses: actions/setup-node@v6
         with:
           node-version: 24  # Payload 4 needs Node ^24.22.3
           cache: pnpm
@@ -22,11 +20,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 9
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6  # pnpm version comes from package.json#packageManager
+      - uses: actions/setup-node@v6
         with:
           node-version: 24  # Payload 4 needs Node ^24.22.3
           cache: pnpm
@@ -36,11 +32,9 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 9
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6  # pnpm version comes from package.json#packageManager
+      - uses: actions/setup-node@v6
         with:
           node-version: 24  # Payload 4 needs Node ^24.22.3
           cache: pnpm
@@ -54,11 +48,9 @@ jobs:
       contents: write
       id-token: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 9
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6  # pnpm version comes from package.json#packageManager
+      - uses: actions/setup-node@v6
         with:
           node-version: 24  # Payload 4 needs Node ^24.22.3
           registry-url: https://registry.npmjs.org
@@ -93,13 +85,12 @@ jobs:
           echo "$body" > /tmp/release-body.md
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           body_path: /tmp/release-body.md
 
-      # npm CLI 11.5+ exchanges the GitHub Actions OIDC token (granted by
-      # `id-token: write` above) for a short-lived publish token via npm
-      # Trusted Publishers — no NPM_TOKEN secret needed.
+      # pnpm 12 publishes on its own and exchanges the GitHub Actions OIDC token (granted by
+      # `id-token: write` above) with npm Trusted Publishers, attaching provenance; no NPM_TOKEN.
       - run: npm install -g npm@latest
       - name: Publish to npm
         run: pnpm publish --no-git-checks --provenance --access public
