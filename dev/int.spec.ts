@@ -4,7 +4,7 @@ import { SMSValidationError, SMSWebhookVerificationError } from '@elghaied/paylo
 import { mockAdapter } from '@elghaied/payload-plugin-sms/mock'
 import { byTenantLookup, routerAdapter } from '@elghaied/payload-plugin-sms/router'
 import config from '@payload-config'
-import { createPayloadRequest, getPayload } from 'payload'
+import { createPayloadRequestFromWebRequest, getPayload } from 'payload'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 
 import { testSmsEndpoint } from './endpoints/testSms.js'
@@ -50,6 +50,7 @@ describe('payload-plugin-sms integration', () => {
 
     const { docs } = await payload.find({
       collection: 'sms-logs',
+      overrideAccess: true,
       where: { providerMessageId: { equals: result.id } },
     })
     expect(docs).toHaveLength(1)
@@ -62,7 +63,7 @@ describe('payload-plugin-sms integration', () => {
 describe('dev test-sms endpoint', () => {
   test('returns 400 when ?to is missing', async () => {
     const request = new Request('http://localhost:3000/api/test-sms')
-    const payloadRequest = await createPayloadRequest({ config, request })
+    const payloadRequest = await createPayloadRequestFromWebRequest({ config, request })
     if (typeof testSmsEndpoint.handler !== 'function') {throw new Error('no handler')}
     const response = await testSmsEndpoint.handler(payloadRequest)
     expect(response.status).toBe(400)
@@ -70,7 +71,7 @@ describe('dev test-sms endpoint', () => {
 
   test('sends SMS when ?to is provided', async () => {
     const request = new Request('http://localhost:3000/api/test-sms?to=%2B15551234567&body=hey')
-    const payloadRequest = await createPayloadRequest({ config, request })
+    const payloadRequest = await createPayloadRequestFromWebRequest({ config, request })
     if (typeof testSmsEndpoint.handler !== 'function') {throw new Error('no handler')}
     const response = await testSmsEndpoint.handler(payloadRequest)
     expect(response.status).toBe(200)
@@ -85,10 +86,12 @@ describe('routerAdapter integration', () => {
     const acme = await payload.create({
       collection: 'tenants',
       data: { name: 'Acme', smsProvider: 'twilio' },
+      overrideAccess: true,
     })
     const globex = await payload.create({
       collection: 'tenants',
       data: { name: 'Globex', smsProvider: 'telnyx' },
+      overrideAccess: true,
     })
 
     const tw = mockAdapter({ defaultFrom: '+15550000001' })
@@ -97,6 +100,7 @@ describe('routerAdapter integration', () => {
       providers: { telnyx: tx, twilio: tw },
       route: byTenantLookup({
         collection: 'tenants',
+      overrideAccess: true,
         providerField: 'smsProvider',
       }),
     })
@@ -157,6 +161,7 @@ const findLogId = async (providerMessageId: string): Promise<string> => {
   const { docs } = await payload.find({
     collection: 'sms-logs',
     limit: 1,
+    overrideAccess: true,
     where: {
       provider: { equals: 'mock' },
       providerMessageId: { equals: providerMessageId },
@@ -182,7 +187,7 @@ describe('payload-plugin-sms webhook integration', () => {
     )
     expect(res.status).toBe(200)
 
-    const doc = await payload.findByID({ id: logId, collection: 'sms-logs' })
+    const doc = await payload.findByID({ id: logId, collection: 'sms-logs', overrideAccess: true })
     expect(doc.status).toBe('delivered')
     expect(doc.deliveredAt).toBeTruthy()
     expect(doc.statusHistory).toBeDefined()
@@ -203,7 +208,7 @@ describe('payload-plugin-sms webhook integration', () => {
       'ok',
     )
     expect(res.status).toBe(200)
-    const doc = await payload.findByID({ id: logId, collection: 'sms-logs' })
+    const doc = await payload.findByID({ id: logId, collection: 'sms-logs', overrideAccess: true })
     expect(doc.status).toBe('delivered')
   })
 
@@ -218,7 +223,7 @@ describe('payload-plugin-sms webhook integration', () => {
       'WRONG',
     )
     expect(res.status).toBe(403)
-    const doc = await payload.findByID({ id: logId, collection: 'sms-logs' })
+    const doc = await payload.findByID({ id: logId, collection: 'sms-logs', overrideAccess: true })
     expect(doc.status).toBe('sent')
   })
 

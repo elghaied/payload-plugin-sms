@@ -6,7 +6,7 @@ import type { SMSLogsCollectionOptions, SMSPluginConfig } from './types.js'
 
 import { buildSMSLogsCollection } from './collections/SMSLogs.js'
 import { makeSendSMS } from './sendSMS.js'
-import { translations } from './translations/index.js'
+import { type PluginT, translations } from './translations/index.js'
 import { makeWebhookEndpointHandler } from './webhooks/endpoint.js'
 import {
   assertUniquePaths,
@@ -91,6 +91,8 @@ export const smsPlugin =
               path: '@elghaied/payload-plugin-sms/rsc',
               ...(tenantScoping ? { serverProps: { tenantScoping } } : {}),
             },
+            // Without a label the widget picker shows the slug ("Sms Recent Logs").
+            label: ({ t }) => (t as PluginT)('sms:widgetLabel'),
             maxWidth: 'medium',
             minWidth: 'small',
           },

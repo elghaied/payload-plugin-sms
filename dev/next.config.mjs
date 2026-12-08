@@ -16,6 +16,9 @@ const nextConfig = {
     return webpackConfig
   },
   serverExternalPackages: ['mongodb-memory-server'],
+  // The dev app's generated payload-types narrow collection slugs, which the plugin's src
+  // (written against string slugs) fails. `tsc --noEmit` at the repo root is the type gate.
+  typescript: { ignoreBuildErrors: true },
 }
 
 export default withPayload(nextConfig, { devBundleServerPackages: false })

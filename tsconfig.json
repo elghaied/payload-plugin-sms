@@ -1,6 +1,5 @@
 {
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
       "@payload-config": ["./src/widgets/payload-config-stub.d.ts"]
     },

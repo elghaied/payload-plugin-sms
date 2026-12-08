@@ -4,7 +4,7 @@
 [![npm downloads](https://img.shields.io/npm/dm/@elghaied/payload-plugin-sms.svg)](https://www.npmjs.com/package/@elghaied/payload-plugin-sms)
 [![license](https://img.shields.io/npm/l/@elghaied/payload-plugin-sms.svg)](https://github.com/elghaied/payload-plugin-sms/blob/main/LICENSE)
 
-Multi-provider SMS plugin for [Payload CMS](https://payloadcms.com) 3.x. Send SMS through Twilio, Telnyx, Plivo, Vonage, or AWS SNS — and call `payload.sendSMS(...)` from anywhere.
+Multi-provider SMS plugin for [Payload CMS](https://payloadcms.com) 3.x and 4.x (beta). Send SMS through Twilio, Telnyx, Plivo, Vonage, or AWS SNS — and call `payload.sendSMS(...)` from anywhere.
 
 Architecture mirrors `@payloadcms/email-nodemailer`: a thin core defines an adapter interface, and each provider ships as a separate subpath export with the SDK declared as an optional peer dependency.
 
@@ -203,13 +203,15 @@ Note: if you override the slug, set `widgets: false` — the bundled widget read
 
 ## Dashboard widget
 
-When `widgets: true` and logs are enabled, the plugin registers an `admin.dashboard.widgets` entry that shows a 24h send count, the last 5 entries, and a link to the logs collection.
+When `widgets: true` and logs are enabled, the plugin registers an `admin.dashboard.widgets` entry ("Recent SMS") that shows a 24h send count, the last 5 entries, and a link to the logs collection. On Payload 4 it is not on the default dashboard: add it from **Dashboard → Edit Dashboard → Add**.
+
+The widget always reads as the logged-in user (`overrideAccess: false`), so the host's read access on `sms-logs` decides what it shows.
 
 Disable with `widgets: false`.
 
 ### Multi-tenant scoping
 
-The plugin is single-tenant by design, so by default the widget queries `sms-logs` with the Local API's implicit `overrideAccess: true` and no tenant filter — it shows **every** row. In a multi-tenant host (e.g. `@payloadcms/plugin-multi-tenant` injecting a `tenant` field into `sms-logs`) that leaks other tenants' logs into the dashboard.
+The plugin is single-tenant by design, so by default the widget applies no tenant filter: it shows every row the user may read. In a multi-tenant host (e.g. `@payloadcms/plugin-multi-tenant` injecting a `tenant` field into `sms-logs`) whose read access doesn't already scope by tenant, that shows other tenants' logs on the dashboard.
 
 Opt in with `tenantScoping` to make the widget honor the host's tenant selector:
 
@@ -223,10 +225,9 @@ smsPlugin({
 
 When enabled **and** the logs collection actually has the configured `field`, the widget:
 
-- reads the selected tenant id from the `cookie` and adds `where[field][equals]=<id>` to both the 24h count and the recent-5 list, and
-- runs the queries with `overrideAccess: false` and the real request/user, so any read access control the host added to `sms-logs` is respected.
+- reads the selected tenant id from the `cookie` and adds `where[field][equals]=<id>` to both the 24h count and the recent-5 list.
 
-With no tenant selected ("all tenants"), it drops the tenant filter but still runs with `overrideAccess: false`, so the dashboard shows everything the current user is allowed to read. Omit `tenantScoping`, or leave the field off the collection, and the widget behaves exactly as before.
+With no tenant selected ("all tenants"), it drops the tenant filter, so the dashboard shows everything the current user is allowed to read. Omit `tenantScoping`, or leave the field off the collection, and the widget applies no tenant filter.
 
 ## Router adapter (multi-provider)
 

@@ -24,6 +24,7 @@ export const fr = {
   statusSent: 'Envoyé',
   statusUnknown: 'Inconnu',
   widgetEmpty: 'Aucun message pour l’instant.',
+  widgetLabel: 'SMS récents',
   widgetLast24h: 'SMS — dernières 24 h :',
   widgetViewAll: 'Tout voir →',
 }

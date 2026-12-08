@@ -80,6 +80,8 @@ describe('sendSMS', () => {
     expect(payload.create).toHaveBeenCalledTimes(1)
     const call = (payload.create as unknown as ReturnType<typeof vi.fn>).mock.calls[0][0]
     expect(call.collection).toBe('sms-logs')
+    // Payload v4's Local API enforces access by default; the collection's create is `() => false`.
+    expect(call.overrideAccess).toBe(true)
     expect(call.data.to).toBe('+15551234567')
     expect(call.data.provider).toBe('mock')
     expect(call.data.status).toBe('sent')

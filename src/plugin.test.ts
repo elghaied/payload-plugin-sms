@@ -151,6 +151,19 @@ describe('smsPlugin', () => {
     expect(widgets.some((w) => w.slug === 'sms-recent-logs')).toBe(true)
   })
 
+  test('labels the widget through the sms translations', () => {
+    const result = smsPlugin({
+      adapter: mockAdapter({ defaultFrom: '+15550000000' }),
+      collections: { logs: true },
+      widgets: true,
+    })(baseConfig()) as Config
+    const widget = (result.admin?.dashboard?.widgets ?? []).find(
+      (w) => w.slug === 'sms-recent-logs',
+    )
+    const label = widget?.label as (args: { t: (k: string) => string }) => string
+    expect(label({ t: (k) => `T(${k})` })).toBe('T(sms:widgetLabel)')
+  })
+
   test('passes resolved tenantScoping to the widget via serverProps when configured', () => {
     const result = smsPlugin({
       adapter: mockAdapter({ defaultFrom: '+15550000000' }),

@@ -55,6 +55,7 @@ describe('applyStatusEvent', () => {
     expect(payload.find).toHaveBeenCalledWith({
       collection: 'sms-logs',
       limit: 1,
+      overrideAccess: true,
       where: {
         provider: { equals: 'twilio' },
         providerMessageId: { equals: 'SM123' },
@@ -73,6 +74,7 @@ describe('applyStatusEvent', () => {
       req: stubReq(),
     })
     const call = (payload.update as unknown as ReturnType<typeof vi.fn>).mock.calls[0][0]
+    expect(call.overrideAccess).toBe(true)
     expect(call.collection).toBe('sms-logs')
     expect(call.id).toBe('log-1')
     expect(call.data.status).toBe('delivered')

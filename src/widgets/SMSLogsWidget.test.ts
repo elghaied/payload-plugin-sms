@@ -73,26 +73,30 @@ describe('SMSLogsWidget tenant scoping', () => {
     expect(findArg.where?.tenant).toBeUndefined()
   })
 
-  test('behaves exactly as before when tenant scoping is not configured', async () => {
+  test('reads as the logged-in user when tenant scoping is not configured', async () => {
     await SMSLogsWidget(makeProps(payload, 'payload-tenant=tenant-1', undefined))
 
+    // Always the user's own access: Payload v4's Local API no longer bypasses it by default,
+    // and an explicit bypass would ignore a consumer's custom read rule.
     const countArg = payload.count.mock.calls[0][0]
-    expect(countArg.overrideAccess).toBeUndefined()
+    expect(countArg.overrideAccess).toBe(false)
+    expect(countArg.req).toBeDefined()
     expect(countArg.where.tenant).toBeUndefined()
 
     const findArg = payload.find.mock.calls[0][0]
-    expect(findArg.overrideAccess).toBeUndefined()
+    expect(findArg.overrideAccess).toBe(false)
+    expect(findArg.req).toBeDefined()
     expect(findArg.where).toBeUndefined()
   })
 
-  test('behaves as before when enabled but the logs collection has no tenant field', async () => {
+  test('does not filter by tenant when enabled but the logs collection has no tenant field', async () => {
     payload = makePayload({ hasTenantField: false })
     await SMSLogsWidget(
       makeProps(payload, 'payload-tenant=tenant-1', { cookie: 'payload-tenant', field: 'tenant' }),
     )
 
     const countArg = payload.count.mock.calls[0][0]
-    expect(countArg.overrideAccess).toBeUndefined()
+    expect(countArg.overrideAccess).toBe(false)
     expect(countArg.where.tenant).toBeUndefined()
   })
 })

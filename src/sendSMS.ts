@@ -71,6 +71,9 @@ export const makeSendSMS =
         await payload.create({
           collection: logsSlug,
           data: serializeResult(result, Boolean(logsIncludeContext)),
+          // The logs collection denies all writes over the API; the plugin writes with a
+          // bypass, which Payload v4 no longer applies by default.
+          overrideAccess: true,
         })
       } catch (err) {
         payload.logger.warn({ err, msg: 'payload-plugin-sms log write failed' })

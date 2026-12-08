@@ -26,6 +26,7 @@ export const applyStatusEvent = async (
       const { docs } = await payload.find({
         collection: logsSlug,
         limit: 1,
+        overrideAccess: true, // a provider callback has no user; v4 enforces access by default
         where: {
           provider: { equals: adapterName },
           providerMessageId: { equals: event.providerMessageId },
@@ -80,6 +81,7 @@ export const applyStatusEvent = async (
             id: log.id as string,
             collection: logsSlug,
             data,
+            overrideAccess: true,
           })
           log = updated as unknown as Record<string, unknown>
         } catch (err) {

@@ -85,11 +85,15 @@ export const buildSMSLogsCollection = (
       useAsTitle: 'to',
       ...(options.admin ?? {}),
     },
+    // Append-only log: Payload v4 turns authorship and `versions` (below) on by default, writing a version
+    // row and an updatedBy on every provider status callback. v3 ignores `authorship`.
+    authorship: false,
     fields: baseFields,
     labels: {
       plural: ({ t }) => (t as PluginT)('sms:collectionLabelPlural'),
       singular: ({ t }) => (t as PluginT)('sms:collectionLabelSingular'),
     },
     timestamps: true,
+    versions: false,
   }
 }

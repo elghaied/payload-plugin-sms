@@ -37,6 +37,13 @@ describe('buildSMSLogsCollection', () => {
     expect((c.access?.delete as () => boolean)()).toBe(false)
   })
 
+  test('keeps no versions or authorship (Payload v4 turns both on by default)', () => {
+    const c = buildSMSLogsCollection({})
+    // Every status callback would otherwise write a version row and an updatedBy.
+    expect(c.versions).toBe(false)
+    expect((c as { authorship?: unknown }).authorship).toBe(false)
+  })
+
   test('read access requires user', () => {
     const c = buildSMSLogsCollection(true)
     const read = c.access?.read as (args: { req: { user: unknown } }) => boolean

@@ -37,8 +37,7 @@ export const SMSLogsWidget = async (props: SMSLogsWidgetProps) => {
   }
 
   // Tenant scoping is opt-in (host passes `tenantScoping` via serverProps) AND only
-  // applies when the logs collection actually carries the configured field. Otherwise
-  // the widget behaves exactly as it did before — Local API defaults (overrideAccess: true).
+  // applies when the logs collection actually carries the configured field.
   const scopingActive =
     Boolean(tenantScoping) &&
     collectionHasField(collection.config.fields, tenantScoping!.field)
@@ -46,9 +45,9 @@ export const SMSLogsWidget = async (props: SMSLogsWidgetProps) => {
 
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000)
   const tenantWhere = tenantId ? { [tenantScoping!.field]: { equals: tenantId } } : {}
-  // When scoping is active, honor the host's read access control by running with the
-  // real req/user instead of the implicit overrideAccess: true.
-  const accessArgs = scopingActive ? { overrideAccess: false, req } : {}
+  // Always read as the logged-in user, so the host's read access applies (Payload v4's
+  // Local API no longer bypasses access by default; v3 did).
+  const accessArgs = { overrideAccess: false, req }
 
   const [{ totalDocs }, recent] = await Promise.all([
     payload.count({
@@ -69,7 +68,8 @@ export const SMSLogsWidget = async (props: SMSLogsWidgetProps) => {
   return (
     <section
       style={{
-        border: '1px solid var(--theme-elevation-100)',
+        // Payload v4 token first, v3 variable as the fallback (the plugin supports both majors).
+        border: '1px solid var(--color-border, var(--theme-elevation-100))',
         borderRadius: 8,
         padding: '1rem',
       }}
@@ -78,7 +78,7 @@ export const SMSLogsWidget = async (props: SMSLogsWidgetProps) => {
         {t('sms:widgetLast24h')} {totalDocs}
       </header>
       {recent.docs.length === 0 ? (
-        <p style={{ color: 'var(--theme-elevation-500)' }}>{t('sms:widgetEmpty')}</p>
+        <p style={{ color: 'var(--color-text-secondary, var(--theme-elevation-500))' }}>{t('sms:widgetEmpty')}</p>
       ) : (
         <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
           {recent.docs.map((d) => {

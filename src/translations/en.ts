@@ -24,6 +24,7 @@ export const en = {
   statusSent: 'Sent',
   statusUnknown: 'Unknown',
   widgetEmpty: 'No messages yet.',
+  widgetLabel: 'Recent SMS',
   widgetLast24h: 'SMS — last 24h:',
   widgetViewAll: 'View all →',
 }
